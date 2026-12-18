@@ -1,1 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de Tênis Nike</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f5f5f5; color: #111; }
+  header { background: #111; color: #fff; padding: 28px 20px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.8rem; }
+  header p { margin: 0; color: #bbb; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 20px; }
+  input { padding: 10px 14px; border: 1px solid #ccc; border-radius: 24px; min-width: 240px; font-size: 1rem; }
+  .filtro { padding: 10px 16px; border: 1px solid #ccc; background: #fff; border-radius: 24px; cursor: pointer; font-size: .95rem; }
+  .filtro.ativo { background: #111; color: #fff; border-color: #111; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+          gap: 16px; padding: 0 20px 40px; max-width: 1100px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); transition: transform .15s; }
+  .card:hover { transform: translateY(-4px); }
+  .topo { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; }
+  .info { padding: 14px 16px 18px; }
+  .info h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .tag { display: inline-block; font-size: .75rem; background: #eee; padding: 3px 9px; border-radius: 12px; margin-bottom: 8px; }
+  .info p { margin: 4px 0; font-size: .9rem; color: #444; }
+  .vazio { text-align: center; color: #777; padding: 40px; grid-column: 1 / -1; }
+  footer { text-align: center; color: #777; font-size: .8rem; padding: 0 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>👟 Catálogo de Tênis Nike</h1>
+  <p>Os modelos mais conhecidos, por categoria</p>
+</header>
 
+<div class="controles">
+  <input id="busca" type="search" placeholder="Buscar modelo...">
+  <div id="filtros"></div>
+</div>
+
+<div class="grid" id="lista"></div>
+<footer>Seleção dos modelos mais famosos, não é o catálogo completo. Página não oficial, sem vínculo com a Nike.</footer>
+
+<script>
+const tenis = [
+  // Lifestyle
+  { nome: "Air Force 1", cat: "Lifestyle", ano: 1982, cor: "#e8e8e8", emoji: "👟", desc: "Primeiro tênis com tecnologia Air no solado. Ícone da cultura de rua." },
+  { nome: "Dunk Low", cat: "Lifestyle", ano: 1985, cor: "#dbe7ff", emoji: "👟", desc: "Nasceu no basquete universitário e virou clássico do skate e da moda." },
+  { nome: "Cortez", cat: "Lifestyle", ano: 1972, cor: "#ffe3e3", emoji: "👟", desc: "Um dos primeiros modelos da marca, criado para corrida." },
+  { nome: "Blazer Mid '77", cat: "Lifestyle", ano: 1973, cor: "#fff1d6", emoji: "👟", desc: "Visual retrô de cano médio, originalmente de basquete." },
+  { nome: "Air Huarache", cat: "Lifestyle", ano: 1991, cor: "#e3f5e8", emoji: "👟", desc: "Ajuste tipo meia, com estrutura de neoprene." },
+  // Air Max
+  { nome: "Air Max 1", cat: "Air Max", ano: 1987, cor: "#ffd9d9", emoji: "👟", desc: "Primeiro modelo com a câmara de ar visível no calcanhar." },
+  { nome: "Air Max 90", cat: "Air Max", ano: 1990, cor: "#e0e0ff", emoji: "👟", desc: "Silhueta marcante e um dos Air Max mais vendidos." },
+  { nome: "Air Max 95", cat: "Air Max", ano: 1995, cor: "#d9e8ff", emoji: "👟", desc: "Inspirado na anatomia humana, com camadas em degradê." },
+  { nome: "Air Max 97", cat: "Air Max", ano: 1997, cor: "#e6e6e6", emoji: "👟", desc: "Câmara de ar de ponta a ponta e visual inspirado em trem-bala." },
+  { nome: "Air Max 270", cat: "Air Max", ano: 2018, cor: "#ffe8f0", emoji: "👟", desc: "Câmara de ar grande no calcanhar, pensada para o uso diário." },
+  // Corrida
+  { nome: "Pegasus", cat: "Corrida", ano: 1983, cor: "#d6f5ff", emoji: "🏃", desc: "Treino diário de corrida, é uma das linhas mais longevas da marca." },
+  { nome: "Vaporfly", cat: "Corrida", ano: 2017, cor: "#fff5b8", emoji: "🏃", desc: "Tênis de competição com placa de carbono e espuma leve." },
+  { nome: "Alphafly", cat: "Corrida", ano: 2020, cor: "#ffe0c2", emoji: "🏃", desc: "Foco em maratona, com unidades Air Zoom na parte da frente." },
+  { nome: "Invincible", cat: "Corrida", ano: 2021, cor: "#e9dcff", emoji: "🏃", desc: "Muita amortecimento para treinos longos e recuperação." },
+  { nome: "Free Run", cat: "Corrida", ano: 2004, cor: "#d9f7e0", emoji: "🏃", desc: "Solado flexível, que imita a sensação de correr descalço." },
+  // Basquete
+  { nome: "Air Jordan 1", cat: "Basquete", ano: 1985, cor: "#ffcccc", emoji: "🏀", desc: "O primeiro tênis da linha Jordan, que virou ícone da moda." },
+  { nome: "LeBron", cat: "Basquete", ano: 2003, cor: "#f0d9ff", emoji: "🏀", desc: "Linha assinatura de LeBron James, com muito suporte e amortecimento." },
+  { nome: "KD", cat: "Basquete", ano: 2009, cor: "#d9ecff", emoji: "🏀", desc: "Linha assinatura de Kevin Durant, mais leve e ágil." },
+  { nome: "Kyrie", cat: "Basquete", ano: 2014, cor: "#d9fff0", emoji: "🏀", desc: "Pensado para trocas de direção rápidas, com boa aderência." },
+  { nome: "Ja 1", cat: "Basquete", ano: 2022, cor: "#fff0d9", emoji: "🏀", desc: "Primeiro modelo assinatura de Ja Morant." },
+  // Treino
+  { nome: "Metcon", cat: "Treino", ano: 2015, cor: "#e4e4e4", emoji: "🏋️", desc: "Feito para treino funcional e levantamento de peso." },
+  { nome: "Free Metcon", cat: "Treino", ano: 2018, cor: "#ffe1d1", emoji: "🏋️", desc: "Mais flexível na frente, bom para treinos variados." },
+  // Futebol
+  { nome: "Mercurial", cat: "Futebol", ano: 1998, cor: "#fffbb8", emoji: "⚽", desc: "Chuteira focada em velocidade e leveza." },
+  { nome: "Phantom", cat: "Futebol", ano: 2018, cor: "#d9d9ff", emoji: "⚽", desc: "Chuteira com foco em controle e precisão no toque na bola." },
+  { nome: "Tiempo", cat: "Futebol", ano: 1994, cor: "#e2f2d9", emoji: "⚽", desc: "Clássica chuteira de couro, com sensação de toque tradicional." }
+];
+
+const categorias = ["Todos", ...new Set(tenis.map(t => t.cat))];
+let filtro = "Todos";
+
+const lista = document.getElementById("lista");
+const busca = document.getElementById("busca");
+const filtrosEl = document.getElementById("filtros");
+
+categorias.forEach(c => {
+  const b = document.createElement("button");
+  b.className = "filtro" + (c === filtro ? " ativo" : "");
+  b.textContent = c;
+  b.onclick = () => {
+    filtro = c;
+    [...filtrosEl.children].forEach(x => x.classList.toggle("ativo", x.textContent === c));
+    render();
+  };
+  filtrosEl.appendChild(b);
+});
+filtrosEl.style.display = "flex";
+filtrosEl.style.gap = "8px";
+filtrosEl.style.flexWrap = "wrap";
+filtrosEl.style.justifyContent = "center";
+
+function render() {
+  const termo = busca.value.trim().toLowerCase();
+  const itens = tenis.filter(t =>
+    (filtro === "Todos" || t.cat === filtro) &&
+    (t.nome.toLowerCase().includes(termo) || t.desc.toLowerCase().includes(termo))
+  );
+  lista.innerHTML = itens.length ? itens.map(t => `
+    <div class="card">
+      <div class="topo" style="background:${t.cor}">${t.emoji}</div>
+      <div class="info">
+        <span class="tag">${t.cat}</span>
+        <h3>${t.nome}</h3>
+        <p><strong>Lançamento:</strong> ${t.ano}</p>
+        <p>${t.desc}</p>
+      </div>
+    </div>`).join("") : '<div class="vazio">Nenhum modelo encontrado.</div>';
+}
+
+busca.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
